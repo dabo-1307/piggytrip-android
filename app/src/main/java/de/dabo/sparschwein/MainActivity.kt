@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.Image
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -31,6 +33,8 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
+import de.dabo.sparschwein.R
+import de.dabo.sparschwein.ui.theme.SparschweinTheme
 
 data class Einzahlung(
     val name: String,
@@ -71,7 +75,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            SparschweinTheme {
                 SparschweinApp()
             }
         }
@@ -293,13 +297,24 @@ fun SparschweinApp() {
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        when (currentRoute) {
-                            "historie" -> "Historie"
-                            else -> "PiggyTrip"
-                        }
-                    )
-                }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.piggytrip_logo),
+                            contentDescription = "Piggytrip Logo",
+                            modifier = Modifier.height(40.dp)
+                        )
+                        Text(
+                            when (currentRoute) {
+                                "historie" -> "Historie"
+                                else -> "PiggyTrip"
+                            }
+                        )
+                    }
+                },
+                //Block für actions
             )
         },
         bottomBar = {
