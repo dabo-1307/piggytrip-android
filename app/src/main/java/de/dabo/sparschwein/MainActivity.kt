@@ -46,6 +46,24 @@ data class Einzahlung(
     val datum: String
 )
 
+data class Abzeichen(
+    val title: String,
+    val emoji: String,
+    val beschreibung: String,
+    val erreicht: Boolean
+)
+
+fun berechneAbzeichen(gesamt: Double, sparziel: Double): List<Abzeichen> {
+    return listOf(
+        Abzeichen(
+            title = "Erste 100 €",
+            emoji = "🏆",
+            beschreibung = "Sparziel komplett erreicht",
+            erreicht = gesamt >= sparziel
+        )
+    )
+}
+
 
 private val Context.dataStore by preferencesDataStore(name = "sparschwein")
 private val EINZAHLUNGEN_KEY = stringPreferencesKey("einzahlungen")
