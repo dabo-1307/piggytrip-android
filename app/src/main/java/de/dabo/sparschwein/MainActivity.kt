@@ -25,6 +25,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -35,6 +38,7 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import de.dabo.sparschwein.R
 import de.dabo.sparschwein.ui.theme.SparschweinTheme
+
 
 data class Einzahlung(
     val name: String,
@@ -100,23 +104,39 @@ fun StartScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        //Karte 1: Person & Gesamt
-        Card(
+        //Karte 1: Logo, Person & Gesamt
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                PersonRow(label = "Steffi", betrag = steffi)
-                Spacer(modifier = Modifier.height(12.dp))
-                PersonRow(label = "Dani", betrag = dani)
+            //Logo links
+            Image(
+                painter = painterResource(R.drawable.piggytrip_logo),
+                contentDescription = "PiggyTrip Logo",
+                modifier = Modifier
+                    .weight(0.4f)
+                    .height(160.dp)
+            )
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+            //Personenkarte
+            Card(
+                modifier = Modifier.weight(0.6f),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    PersonRow(label = "Steffi", betrag = steffi)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    PersonRow(label = "Dani", betrag = dani)
 
-                Text("Gesamt", style = MaterialTheme.typography.labelMedium)
-                Text(
-                    text = "${gesamt.toInt()} €",
-                    style = MaterialTheme.typography.headlineLarge
-                )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
+                    Text("Gesamt", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        text = "${gesamt.toInt()} €",
+                        style = MaterialTheme.typography.headlineLarge
+                    )
+                }
             }
         }
 
@@ -275,6 +295,9 @@ fun SparschweinApp() {
     var einzahlungen by remember { mutableStateOf(mutableListOf<Einzahlung>()) }
     var loaded by remember { mutableStateOf(false) }
     val navController = rememberNavController()
+    var menuOffen by remember { mutableStateOf(false) }
+    var leerenDialog by remember { mutableStateOf(false) }
+
 
     //Laden beim Starten
     LaunchedEffect(Unit) {
@@ -301,11 +324,14 @@ fun SparschweinApp() {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.piggytrip_logo),
-                            contentDescription = "Piggytrip Logo",
-                            modifier = Modifier.height(40.dp)
-                        )
+                        if (currentRoute != "start") {
+                            Image(
+                                painter = painterResource(R.drawable.piggytrip_logo),
+                                contentDescription = "Piggytrip Logo",
+                                modifier = Modifier.height(40.dp)
+                            )
+                        }
+
                         Text(
                             when (currentRoute) {
                                 "historie" -> "Historie"
@@ -315,6 +341,26 @@ fun SparschweinApp() {
                     }
                 },
                 //Block für actions
+                actions = {
+                    IconButton(onClick = { menuOffen = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Menü"
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuOffen,
+                        onDismissRequest = { menuOffen = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Sparschwein leeren") },
+                            onClick = {
+                                menuOffen = false
+                                leerenDialog = true
+                            }
+                        )
+                    }
+                }
             )
         },
         bottomBar = {
@@ -369,5 +415,32 @@ fun SparschweinApp() {
                 )
             }
         }
+    }
+
+    if (leerenDialog) {
+        AlertDialog(
+            onDismissRequest = { leerenDialog = false },
+            title = { Text("Sparschwein leeren?") },
+            text = {
+                Text(
+                    "Alle Einzahlungen werden gelöscht. " +
+                    "Steffi, Dani und die Historie starten bei 0 €." +
+                    "Einen tollen Piggy-Trip!"
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    einzahlungen = mutableListOf()
+                    leerenDialog = false
+                }) {
+                    Text("Leeren", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { leerenDialog = false }) {
+                    Text("Abbrechen")
+                }
+            }
+        )
     }
 }
